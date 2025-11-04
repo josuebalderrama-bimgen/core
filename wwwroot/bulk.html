@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BIM GEN — Bulk Member Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+  <style>
+    :root {
+      --brand:#7B1DFF;
+      --brand-600:#6c1be0;
+      --bg:#f7f7fb;
+      --card:#fff;
+      --border:#e6e6f0;
+      --text:#2c3e50;
+    }
+
+    body {
+      background:var(--bg);
+      color:var(--text);
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      min-height:100vh;
+    }
+
+    /* ---------- Topbar ---------- */
+    .topbar {
+      background:linear-gradient(90deg,var(--brand),#B000FF);
+      color:#fff;
+      padding:10px 16px;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      box-shadow:0 2px 4px rgba(0,0,0,0.1);
+    }
+    .topbar .title {
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:18px;
+      font-weight:700;
+    }
+    .topbar img { height:40px; vertical-align:middle; }
+    .topbar a { color:#fff; font-size:12px; text-decoration:none; }
+
+    /* ---------- Layout ---------- */
+    .container-fluid { padding:16px; flex:1; }
+    .card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:16px;
+      margin-bottom:16px;
+      box-shadow:0 1px 3px rgba(0,0,0,0.05);
+      overflow:hidden; /* ensures no overflow from children */
+    }
+    .card-title { margin:0 0 12px 0; font-size:16px; font-weight:700; }
+
+    /* ---------- Buttons ---------- */
+    .btn-brand {
+      background:var(--brand);
+      border-color:var(--brand);
+      color:#fff;
+    }
+    .btn-brand:hover {
+      background:var(--brand-600);
+      border-color:var(--brand-600);
+    }
+    .pill-toggle .btn, .btn-group .btn {
+      margin:3px 6px 3px 0;
+      border-radius:20px;
+      padding:6px 12px;
+    }
+
+    /* ---------- Inputs ---------- */
+    .file-inline {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap; /* allows wrapping for narrow screens */
+    }
+
+    .file-inline input[type=file] {
+      flex:1 1 260px;
+      min-width:220px;
+      display:block;
+      padding:6px 8px;
+      height:34px;
+    }
+
+    .file-inline .btn {
+      flex:0 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .file-inline input[type=file] {
+        flex:1 1 100%;
+      }
+    }
+
+    .hint {
+      color:#7a88a8;
+      font-size:12px;
+      margin-top:4px;
+    }
+
+    /* ---------- Project List ---------- */
+    .project-list {
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:#fff;
+      padding:8px;
+      height:180px;
+      overflow:auto;
+    }
+    .project-row { display:flex; align-items:center; gap:8px; padding:2px 4px; }
+
+    /* ---------- Activity ---------- */
+    .activity {
+      background:#0F2940;
+      color:#fff;
+      border-radius:12px;
+      padding:12px;
+      font-family:Menlo,Consolas,monospace;
+      font-size:12px;
+      min-height:140px;
+      white-space:pre-wrap;
+    }
+
+    /* ---------- Product Pills ---------- */
+    #productMulti {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:6px;
+    }
+    #productMulti .btn {
+      border-radius:20px;
+      padding:6px 14px;
+      margin:0;
+      flex:0 0 auto;
+    }
+
+    /* ---------- Footer ---------- */
+    footer {
+      background:#fff;
+      border-top:1px solid var(--border);
+      text-align:center;
+      padding:10px;
+      font-size:13px;
+      color:#7a88a8;
+    }
+  </style>
+</head>
+<body>
+  <!-- ---------- HEADER ---------- -->
+  <div class="topbar">
+    <div class="title">
+      <img src="https://raw.githubusercontent.com/josue-balderrama-hermosillo/hmo-core-NFCCard/refs/heads/main/Logo%20BIM%20GEN%20V1%20Negro.png" alt="BIM GEN Logo">
+      BIM GEN — Bulk Member Manager
+    </div>
+    <a href="/">← Back</a>
+  </div>
+
+  <!-- ---------- MAIN CONTENT ---------- -->
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Target Scope -->
+      <div class="col-md-6">
+        <div class="card">
+          <h3 class="card-title">Target Scope</h3>
+          <div class="form-group">
+            <label>ACC Account</label>
+            <input id="accountId" class="form-control" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+          </div>
+
+          <div class="form-group">
+            <label>Projects</label>
+            <div class="project-list" id="projectsList"><!-- checkboxes via JS --></div>
+            <div style="margin-top:8px">
+              <button id="btnSelectAllProjects" class="btn btn-default btn-xs">Select All</button>
+              <button id="btnClearProjects" class="btn btn-link btn-xs">Clear</button>
+            </div>
+            <div class="hint">If none selected, import targets <b>all projects</b> in the account.</div>
+          </div>
+
+          <div class="form-group">
+            <label>Companies</label>
+            <select id="companies" class="form-control"><option value="">(none)</option></select>
+          </div>
+
+          <div class="form-group">
+            <label>Roles</label>
+            <select id="roles" class="form-control"><option value="">(none)</option></select>
+            <div class="hint">Preloaded from ACC. If empty, you can still proceed without a role.</div>
+          </div>
+
+          <button id="btnLoad" class="btn btn-brand">Load Companies, Projects & Roles</button>
+        </div>
+      </div>
+
+      <!-- Add Members -->
+      <div class="col-md-6">
+        <div class="card">
+          <h3 class="card-title">Add Members</h3>
+          <div class="row">
+            <!-- Left column -->
+            <div class="col-sm-6">
+              <div class="form-group">
+                <label>Email</label>
+                <input id="singleEmail" class="form-control" placeholder="user@company.com">
+              </div>
+
+              <div class="form-group">
+                <label>Company</label>
+                <select id="singleCompany" class="form-control"><option value="">(none)</option></select>
+              </div>
+
+              <div class="form-group">
+                <label>Role</label>
+                <select id="singleRole" class="form-control"><option value="">(none)</option></select>
+              </div>
+
+              <div class="form-group">
+                <label>Access Level</label>
+                <div id="accessLevel" class="pill-toggle btn-group" data-toggle="buttons">
+                  <label class="btn btn-default active"><input type="radio" name="access" value="member" checked> Project Member</label>
+                  <label class="btn btn-default"><input type="radio" name="access" value="administrator"> Project Admin</label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Products</label>
+                <div id="productMulti" class="pill-toggle btn-group" data-toggle="buttons"></div>
+                <div class="hint">Click to toggle products (Docs, Build, Insight, etc.).</div>
+              </div>
+
+              <div class="checkbox">
+                <label><input id="chkAddToAccount" type="checkbox"> Add to Account (HQ) first</label>
+              </div>
+
+              <button id="btnAddSingle" class="btn btn-brand">Add to Selected Projects</button>
+            </div>
+
+            <!-- Right column -->
+            <div class="col-sm-6">
+              <label>CSV / Excel Import</label>
+              <div class="hint">Columns: <code>email, company_name, role_id, add_to_account</code></div>
+              <div class="file-inline">
+                <input id="fileCsv" type="file" accept=".csv,.xlsx">
+                <a id="btnTemplate" class="btn btn-default btn-sm">Download CSV template</a>
+              </div>
+              <div style="height:8px"></div>
+              <button id="btnProcessCsv" class="btn btn-brand">Process CSV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Activity -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <h3 class="card-title">Activity</h3>
+          <div id="activity" class="activity">Ready.</div>
+          <div style="margin-top:8px">
+            <label class="checkbox-inline"><input id="dryRun" type="checkbox"> Dry run</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- FOOTER ---------- -->
+  <footer>
+    Developed by <b>BIM GEN</b> © 2025
+  </footer>
+
+  <!-- ---------- JS ---------- -->
+  <script src="//cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+  <script src="/js/bulk.js"></script>
+</body>
+</html>
